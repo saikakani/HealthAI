@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HealthAI — About & Account</title>
+<link rel="stylesheet" href="n2.css">
+<style>
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo" onclick="showPage('about')">
+    <div class="logo-pulse"></div>
+    HealthAI
+  </div>
+  <div class="nav-right">
+    <a class="nav-link" href="index.html">Home</a>
+    <a class="nav-link" onclick="showPage('about')" id="nav-about">About</a>
+    <a class="nav-link" onclick="showPage('account')" id="nav-account">Account</a>
+    <div class="nav-status"><div class="status-dot"></div>AI Online</div>
+  </div>
+</nav>
+
+<!-- ════════════ ABOUT PAGE ════════════ -->
+<div class="page active" id="about">
+
+  <div class="about-hero">
+    <div class="section-tag">✦ Our Mission</div>
+    <h1>Healthcare guidance,<br><em>for everyone</em></h1>
+    <p>HealthAI makes preliminary health guidance accessible, instant, and compassionate — putting a knowledgeable assistant in every pocket.</p>
+  </div>
+
+  <div class="container">
+
+    <div class="mission-card">
+      <h2>Why we built HealthAI</h2>
+      <p>In India, millions of people face long wait times, expensive consultations, and uncertainty about whether their symptoms warrant a doctor visit. HealthAI bridges that gap — not by replacing doctors, but by helping people understand their bodies better, make informed decisions, and know when to seek professional care. We believe everyone deserves a first line of health support, anytime, anywhere.</p>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-num">2M+</div>
+        <div class="stat-label">Symptom checks done</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">98%</div>
+        <div class="stat-label">User satisfaction rate</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">24/7</div>
+        <div class="stat-label">Always available</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:12px">
+      <div class="section-tag">⚙ How it works</div>
+    </div>
+    <div class="steps-grid" style="margin-bottom:20px">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <div class="step-title">Describe symptoms</div>
+        <div class="step-desc">Type freely or tap quick chips to describe how you're feeling — the more detail, the better the guidance.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <div class="step-title">AI analysis</div>
+        <div class="step-desc">Our Claude-powered AI processes your symptoms against a broad medical knowledge base in seconds.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <div class="step-title">Get guidance</div>
+        <div class="step-desc">Receive a severity rating, likely causes, self-care tips, and clear advice on when to see a doctor.</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:12px">
+      <div class="section-tag">★ Features</div>
+    </div>
+    <div class="features-grid">
+      <div class="feat-card">
+        <div class="feat-icon">🧠</div>
+        <div>
+          <div class="feat-title">Claude AI powered</div>
+          <div class="feat-desc">Backed by Anthropic's Claude — one of the world's most capable and safety-focused AI models.</div>
+        </div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🇮🇳</div>
+        <div>
+          <div class="feat-title">India-aware</div>
+          <div class="feat-desc">Contextually aware of common Indian conditions like dengue, typhoid, malaria, and chikungunya.</div>
+        </div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🔒</div>
+        <div>
+          <div class="feat-title">Private & secure</div>
+          <div class="feat-desc">Your conversations are never stored or sold. Your health data stays yours, always.</div>
+        </div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">⚡</div>
+        <div>
+          <div class="feat-title">Instant responses</div>
+          <div class="feat-desc">No waiting rooms. No appointments. Get guidance in under 10 seconds, any time of day.</div>
+        </div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🚨</div>
+        <div>
+          <div class="feat-title">Emergency detection</div>
+          <div class="feat-desc">Automatically flags high-severity symptoms and provides urgent care guidance when needed.</div>
+        </div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">💬</div>
+        <div>
+          <div class="feat-title">Multi-turn chat</div>
+          <div class="feat-desc">Conversation context is maintained — ask follow-ups and get increasingly personalised advice.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="disclaimer-box">
+      <h3>⚠ Medical disclaimer</h3>
+      <p>HealthAI is an informational tool only and does not provide medical diagnoses, prescriptions, or professional medical advice. Always consult a qualified healthcare professional for medical decisions. In case of emergency, call <strong>112</strong> immediately. HealthAI is not liable for actions taken based on AI responses.</p>
+      <p>⚠️ This is a dummy page for demonstration purposes only.
+      </p>
+    </div>
+
+  </div>
+
+  <div class="page-footer"> ©Creat by @SAI KAKANI 7972909038.</div>
+</div>
+
+<!-- ════════════ ACCOUNT PAGE ════════════ -->
+<div class="page" id="account">
+
+  <div class="account-hero">
+    <div class="section-tag">👤 My Account</div>
+    <h1>Your <em>health profile</em></h1>
+    <p>Manage your account, personalise your experience, and control your preferences.</p>
+  </div>
+
+  <div class="container">
+
+    <!-- AUTH TABS -->
+    <div class="auth-tabs" id="authTabs">
+      <button class="auth-tab active" onclick="switchTab('profile')" id="tab-profile">Profile</button>
+      <button class="auth-tab" onclick="switchTab('health')" id="tab-health">Health Info</button>
+      <button class="auth-tab" onclick="switchTab('plan')" id="tab-plan">Plan</button>
+      <button class="auth-tab" onclick="switchTab('settings')" id="tab-settings">Settings</button>
+    </div>
+
+    <!-- PROFILE TAB -->
+    <div id="panel-profile">
+      <div class="form-card">
+        <div class="avatar-row">
+          <div class="avatar-circle" onclick="showToast('📸 Photo upload coming soon!')">
+            S
+            <div class="avatar-edit">✏️</div>
+          </div>
+          <div class="avatar-info">
+            <h4>Sai Kakani</h4>
+            <p>Member since January 2026 · Free Plan</p>
+          </div>
+        </div>
+
+        <div class="form-section-title">Personal Information</div>
+        <div class="form-section-sub">Update your basic profile details</div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>First Name</label>
+            <input type="text" value="Sai" placeholder="First name">
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" value="Kakani" placeholder="Last name">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" value="saikakani79@gmail.com" placeholder="your@email.com">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date of Birth</label>
+            <input type="date" value="2007-07-09">
+          </div>
+          <div class="form-group">
+            <label>Gender</label>
+            <select>
+              <option>Male</option>
+              <option>Female</option>
+              <option>Non-binary</option>
+              <option>Prefer not to say</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>City</label>
+          <input type="text" value="Bhusawal, Maharastra" placeholder="Your city">
+        </div>
+
+        <div class="form-divider"></div>
+
+        <div class="form-section-title">Change Password</div>
+        <div class="form-section-sub">Leave blank to keep your current password</div>
+
+        <div class="form-group">
+          <label>Current Password</label>
+          <input type="password" placeholder="••••••••">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>New Password</label>
+            <input type="password" placeholder="••••••••">
+          </div>
+          <div class="form-group">
+            <label>Confirm Password</label>
+            <input type="password" placeholder="••••••••">
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-outline">Discard</button>
+          <button class="btn btn-primary" onclick="showToast('✅ Profile saved successfully!')">Save Changes</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HEALTH TAB -->
+    <div id="panel-health" style="display:none">
+      <div class="form-card">
+        <div class="form-section-title">Health Profile</div>
+        <div class="form-section-sub">Help HealthAI give you more personalised guidance</div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Height</label>
+            <input type="text" placeholder="e.g. 175 cm">
+          </div>
+          <div class="form-group">
+            <label>Weight</label>
+            <input type="text" placeholder="e.g. 70 kg">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Blood Group</label>
+          <select>
+            <option>Select blood group</option>
+            <option>A+</option><option>A-</option>
+            <option>B+</option><option>B-</option>
+            <option>O+</option><option>O-</option>
+            <option>AB+</option><option>AB-</option>
+          </select>
+        </div>
+
+        <div class="form-divider"></div>
+
+        <div class="form-section-title">Known Conditions</div>
+        <div class="form-section-sub">Select all that apply — used to personalise AI responses</div>
+        <div class="health-tags" id="conditionTags">
+          <button class="h-tag" onclick="toggleTag(this)">Diabetes</button>
+          <button class="h-tag" onclick="toggleTag(this)">Hypertension</button>
+          <button class="h-tag" onclick="toggleTag(this)">Asthma</button>
+          <button class="h-tag" onclick="toggleTag(this)">Heart disease</button>
+          <button class="h-tag" onclick="toggleTag(this)">Thyroid</button>
+          <button class="h-tag" onclick="toggleTag(this)">Arthritis</button>
+          <button class="h-tag" onclick="toggleTag(this)">Anxiety / Depression</button>
+          <button class="h-tag" onclick="toggleTag(this)">None</button>
+        </div>
+
+        <div class="form-divider"></div>
+
+        <div class="form-section-title">Allergies</div>
+        <div class="form-section-sub">Select known allergies</div>
+        <div class="health-tags">
+          <button class="h-tag" onclick="toggleTag(this)">Penicillin</button>
+          <button class="h-tag" onclick="toggleTag(this)">Sulfa drugs</button>
+          <button class="h-tag" onclick="toggleTag(this)">Aspirin</button>
+          <button class="h-tag" onclick="toggleTag(this)">Peanuts</button>
+          <button class="h-tag" onclick="toggleTag(this)">Latex</button>
+          <button class="h-tag" onclick="toggleTag(this)">Dust / Pollen</button>
+          <button class="h-tag" onclick="toggleTag(this)">None known</button>
+        </div>
+
+        <div class="form-divider"></div>
+
+        <div class="form-section-title">Lifestyle</div>
+        <div class="form-section-sub">Helps AI factor in lifestyle-related conditions</div>
+        <div class="form-row" style="margin-top:12px">
+          <div class="form-group">
+            <label>Smoking</label>
+            <select><option>Non-smoker</option><option>Occasional</option><option>Regular</option><option>Ex-smoker</option></select>
+          </div>
+          <div class="form-group">
+            <label>Physical Activity</label>
+            <select><option>Sedentary</option><option>Light</option><option>Moderate</option><option>Active</option></select>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-outline">Discard</button>
+          <button class="btn btn-primary" onclick="showToast('✅ Health profile saved!')">Save Health Info</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PLAN TAB -->
+    <div id="panel-plan" style="display:none">
+      <div class="plan-grid">
+        <div class="plan-card current">
+          <div class="plan-badge badge-current">Current</div>
+          <div class="plan-name">Free</div>
+          <div class="plan-price">₹0<span>/mo</span></div>
+          <div class="plan-desc">Perfect for occasional health queries</div>
+          <ul class="plan-features">
+            <li>20 queries/month</li>
+            <li>Basic symptom analysis</li>
+            <li>Severity indicators</li>
+            <li>Chat export</li>
+          </ul>
+        </div>
+        <div class="plan-card">
+          <div class="plan-badge badge-popular">Popular</div>
+          <div class="plan-name">Pro</div>
+          <div class="plan-price">₹199<span>/mo</span></div>
+          <div class="plan-desc">For individuals who want deeper insights</div>
+          <ul class="plan-features">
+            <li>Unlimited queries</li>
+            <li>Health profile personalisation</li>
+            <li>Symptom history tracking</li>
+            <li>Priority AI responses</li>
+            <li>PDF health reports</li>
+          </ul>
+        </div>
+        <div class="plan-card">
+          <div class="plan-name">Family</div>
+          <div class="plan-price">₹399<span>/mo</span></div>
+          <div class="plan-desc">Cover up to 5 family members</div>
+          <ul class="plan-features">
+            <li>Everything in Pro</li>
+            <li>5 member profiles</li>
+            <li>Family health dashboard</li>
+            <li>Shared history & reports</li>
+            <li>Dedicated support</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <div class="form-section-title">Billing Information</div>
+        <div class="form-section-sub">You are on the <strong style="color:var(--green)">Free plan</strong> — upgrade anytime, cancel anytime</div>
+
+        <div class="form-row" style="margin-top:16px">
+          <div class="form-group">
+            <label>Card Number</label>
+            <input type="text" placeholder="•••• •••• •••• ••••">
+          </div>
+          <div class="form-group">
+            <label>Cardholder Name</label>
+            <input type="text" placeholder="As on card">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Expiry</label>
+            <input type="text" placeholder="MM / YY">
+          </div>
+          <div class="form-group">
+            <label>CVV</label>
+            <input type="password" placeholder="•••">
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="showToast('🚀 Upgrading to Pro plan...')">Upgrade to Pro — ₹199/mo</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS TAB -->
+    <div id="panel-settings" style="display:none">
+      <div class="form-card">
+        <div class="form-section-title">Notifications</div>
+        <div class="form-section-sub">Control how HealthAI communicates with you</div>
+
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <h4>Email health tips</h4>
+            <p>Weekly curated health tips based on your profile</p>
+          </div>
+          <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <h4>Symptom reminders</h4>
+            <p>Remind me to follow up on recent symptom checks</p>
+          </div>
+          <div class="toggle" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <h4>App notifications</h4>
+            <p>Push notifications for responses and updates</p>
+          </div>
+          <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+        </div>
+
+        <div class="form-divider"></div>
+
+        <div class="form-section-title">Privacy</div>
+        <div class="form-section-sub">Control how your data is used</div>
+
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <h4>Use health profile in AI responses</h4>
+            <p>Allows AI to factor your conditions and allergies</p>
+          </div>
+          <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <h4>Anonymous usage analytics</h4>
+            <p>Help improve HealthAI with anonymised data</p>
+          </div>
+          <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <h4>Save chat history</h4>
+            <p>Store conversation history for future reference</p>
+          </div>
+          <div class="toggle" onclick="this.classList.toggle('on')"></div>
+        </div>
+
+        <div class="form-divider"></div>
+
+        <div class="form-section-title">Appearance</div>
+        <div class="form-section-sub">Customise your experience</div>
+
+        <div class="form-group" style="margin-top:14px">
+          <label>Language</label>
+          <select>
+            <option>English</option>
+            <option>Hindi — हिन्दी</option>
+            <option>Gujarati — ગુજરાતી</option>
+            <option>Marathi — मराठी</option>
+            <option>Tamil — தமிழ்</option>
+          </select>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="showToast('✅ Settings saved!')">Save Settings</button>
+        </div>
+      </div>
+
+      <div class="danger-zone">
+        <h3>🗑 Danger Zone</h3>
+        <div class="danger-item">
+          <div class="danger-item-info">
+            <h4>Export my data</h4>
+            <p>Download all your health data and chat history</p>
+          </div>
+          <button class="btn btn-outline" onclick="showToast('📦 Preparing your data export...')">Export</button>
+        </div>
+        <div class="danger-item">
+          <div class="danger-item-info">
+            <h4>Clear chat history</h4>
+            <p>Permanently delete all saved conversations</p>
+          </div>
+          <button class="btn btn-danger" onclick="showToast('🗑 Chat history cleared.')">Clear All</button>
+        </div>
+        <div class="danger-item">
+          <div class="danger-item-info">
+            <h4>Delete account</h4>
+            <p>Permanently remove your account and all data</p>
+          </div>
+          <button class="btn btn-danger" onclick="showToast('⚠ Please confirm via email to delete your account.')">Delete Account</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="page-footer" style="margin-top:30px"> ©Creat by @SAI KAKANI 7972909038.</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toastIcon">✅</span>
+  <span id="toastMsg">Saved!</span>
+</div>
+
+<script src="n2.js"></script>
+</body>
+</html>

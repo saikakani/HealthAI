@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HealthAI — Your AI Health Companion</title>
+<link rel="stylesheet" href="index.css">
+<style></style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">
+    <div class="logo-pulse"></div>
+    HealthAI
+  </div>
+  <div class="nav-right">
+      <a href= # class="nav-link">Home</a>
+      <a href=n2.html class="nav-link">About</a>
+      <a href=n2.html class="nav-link">Account</a>
+      
+    <div  href=index.html.html class="nav-status"><div class="status-dot"></div>AI Online</div>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-tag">✦ Powered by SK AI</div>
+  <h1>Your personal<br><em>health companion</em></h1>
+  <p>Describe your symptoms and receive instant, informed guidance from an AI trained on medical knowledge.</p>
+</div>
+
+<div class="warn-strip">
+  <div class="warn-inner">
+    <span>⚠</span>
+    <span>For informational purposes only — not a substitute for professional medical advice. In an emergency, call <strong>112</strong> immediately.</span>
+  </div>
+</div>
+
+<div class="quick-section">
+  <div class="section-label">Common concerns</div>
+  <div class="quick-grid">
+    <button class="qcard" onclick="quickAsk('I have a high fever with chills and body aches')">
+      <span class="qcard-icon">🌡️</span>
+      <span class="qcard-text">Fever & chills</span>
+    </button>
+    <button class="qcard" onclick="quickAsk('I have a persistent cough and sore throat')">
+      <span class="qcard-icon">🫁</span>
+      <span class="qcard-text">Cough & throat</span>
+    </button>
+    <button class="qcard" onclick="quickAsk('I have a severe headache and feel dizzy')">
+      <span class="qcard-icon">🧠</span>
+      <span class="qcard-text">Headache & dizziness</span>
+    </button>
+    <button class="qcard" onclick="quickAsk('I have stomach pain, nausea and feel like vomiting')">
+      <span class="qcard-icon">🤢</span>
+      <span class="qcard-text">Stomach & nausea</span>
+    </button>
+  </div>
+</div>
+
+<div class="chat-wrap">
+  <div class="chat-card">
+
+    <div class="chat-head">
+      <div class="chat-head-left">
+        <div class="doc-avatar">🩺</div>
+        <div>
+          <div class="doc-name">Dr. HealthAI</div>
+          <div class="doc-sub"><div class="sub-dot"></div>Online · Ready to help</div>
+        </div>
+      </div>
+      <div class="head-actions">
+        <button class="head-btn" onclick="exportChat()">⬇ Export</button>
+        <button class="head-btn danger" onclick="clearChat()">✕ Clear</button>
+      </div>
+    </div>
+
+    <div class="messages" id="messages">
+      <div class="msg-row">
+        <div class="m-avatar bot">🩺</div>
+        <div class="bubble-wrap">
+          <div class="bubble bot">Hello! I'm Dr. HealthAI. Tell me what you're experiencing — be as detailed as you like. I'll help you understand your symptoms and guide you on next steps.<br><br>How are you feeling today?</div>
+          <div class="msg-time" id="init-time"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chips-bar">
+      <button class="chip" onclick="addChip('fever')">🌡 Fever</button>
+      <button class="chip" onclick="addChip('headache')">🧠 Headache</button>
+      <button class="chip" onclick="addChip('cough')">😮‍💨 Cough</button>
+      <button class="chip" onclick="addChip('nausea')">🤢 Nausea</button>
+      <button class="chip" onclick="addChip('fatigue')">😴 Fatigue</button>
+      <button class="chip" onclick="addChip('chest pain')">❤️ Chest pain</button>
+      <button class="chip" onclick="addChip('rash')">🔴 Rash</button>
+      <button class="chip" onclick="addChip('shortness of breath')">💨 Breathless</button>
+    </div>
+
+    <div class="input-area">
+      <div class="input-row">
+        <textarea id="msgInput" placeholder="Describe your symptoms in detail…" onkeydown="handleKey(event)" oninput="onType()"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="send()">
+          <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
+      </div>
+      <div class="input-meta">
+        <span class="input-hint">Press Enter to send · Shift+Enter for new line</span>
+        <span class="char-count" id="charCount">0 / 500</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="chat-footer">HealthAI · AI responses may not be fully accurate · Always consult a licensed physician</div>
+<div class="chat-footer">⚠️ This is a dummy page for demonstration purposes only.</div>
+<div class="chat-footer"> ©Creat by @SAI KAKANI 7972909038.</div>
+
+<script src="index.js"></script>
+</body>
+</html>
