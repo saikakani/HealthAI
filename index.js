@@ -1,6 +1,6 @@
 
     
-const API_KEY = 'AIzaSyD2sfZOVBb3i07FFxFouydo3uthCu330rw';
+const API_KEY = '';
 
 const SYSTEM = `You are Dr. HealthAI — a compassionate, highly knowledgeable AI health assistant with an excellent bedside manner.
 
