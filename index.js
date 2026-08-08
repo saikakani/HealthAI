@@ -1,16 +1,25 @@
 // ============================================================
-// DR. HEALTHAI
-// FRONTEND-ONLY HEALTH CHATBOT
-// NO API / NO GEMINI / NO BACKEND
+// DR. HEALTHAI - ADVANCED CONVERSATIONAL ENGINE
+// Frontend only - no API required
 // ============================================================
 
 let history = [];
 let loading = false;
 
+const state = {
+    symptoms: {},
+    duration: null,
+    temperature: null,
+    painLevel: null,
+    askedFollowUp: false
+};
+
 
 // ============================================================
-// TIME
+// INITIALIZATION
 // ============================================================
+
+document.getElementById("init-time").textContent = now();
 
 function now() {
     return new Date().toLocaleTimeString([], {
@@ -19,28 +28,24 @@ function now() {
     });
 }
 
-const initTime = document.getElementById("init-time");
-
-if (initTime) {
-    initTime.textContent = now();
-}
-
 
 // ============================================================
-// SYMPTOM DATABASE
+// SYMPTOM KNOWLEDGE BASE
 // ============================================================
 
-const symptoms = {
+const knowledge = {
 
     fever: {
         keywords: [
             "fever",
             "temperature",
             "high temperature",
-            "body temperature",
-            "running temperature"
+            "hot",
+            "burning up"
         ],
-        severity: "MEDIUM"
+        weight: 2,
+        advice:
+            "Rest, drink fluids regularly, and monitor your temperature."
     },
 
     headache: {
@@ -48,10 +53,11 @@ const symptoms = {
             "headache",
             "head pain",
             "head hurts",
-            "pain in head",
             "migraine"
         ],
-        severity: "LOW"
+        weight: 1,
+        advice:
+            "Rest in a comfortable environment, stay hydrated, and monitor whether the headache improves."
     },
 
     cough: {
@@ -61,27 +67,33 @@ const symptoms = {
             "dry cough",
             "wet cough"
         ],
-        severity: "LOW"
+        weight: 1,
+        advice:
+            "Stay hydrated and monitor whether the cough becomes more frequent or severe."
     },
 
     sore_throat: {
         keywords: [
             "sore throat",
             "throat pain",
-            "painful throat",
-            "throat hurts"
+            "throat hurts",
+            "painful throat"
         ],
-        severity: "LOW"
+        weight: 1,
+        advice:
+            "Warm fluids and adequate hydration may help with throat irritation."
     },
 
     nausea: {
         keywords: [
             "nausea",
             "nauseous",
-            "feeling sick",
-            "sick stomach"
+            "feel sick",
+            "feeling sick"
         ],
-        severity: "LOW"
+        weight: 1,
+        advice:
+            "Try small amounts of fluids and light food if you can tolerate them."
     },
 
     vomiting: {
@@ -91,42 +103,9 @@ const symptoms = {
             "throwing up",
             "threw up"
         ],
-        severity: "MEDIUM"
-    },
-
-    dizziness: {
-        keywords: [
-            "dizzy",
-            "dizziness",
-            "lightheaded",
-            "light headed",
-            "feeling dizzy"
-        ],
-        severity: "MEDIUM"
-    },
-
-    fatigue: {
-        keywords: [
-            "tired",
-            "fatigue",
-            "weakness",
-            "weak",
-            "exhausted",
-            "no energy",
-            "low energy"
-        ],
-        severity: "LOW"
-    },
-
-    stomach_pain: {
-        keywords: [
-            "stomach pain",
-            "stomach ache",
-            "stomach hurts",
-            "belly pain",
-            "abdominal pain"
-        ],
-        severity: "MEDIUM"
+        weight: 2,
+        advice:
+            "Take small frequent sips of fluid if you can keep them down and watch for dehydration."
     },
 
     diarrhea: {
@@ -134,21 +113,38 @@ const symptoms = {
             "diarrhea",
             "loose motion",
             "loose motions",
-            "loose stool",
-            "watery stool"
+            "watery stool",
+            "loose stool"
         ],
-        severity: "MEDIUM"
+        weight: 2,
+        advice:
+            "Replace lost fluids regularly and monitor for signs of dehydration."
     },
 
-    cold: {
+    dizziness: {
         keywords: [
-            "cold",
-            "common cold",
-            "runny nose",
-            "blocked nose",
-            "stuffy nose"
+            "dizzy",
+            "dizziness",
+            "lightheaded",
+            "light headed"
         ],
-        severity: "LOW"
+        weight: 2,
+        advice:
+            "Sit or lie down if you feel dizzy and avoid driving or risky activities until you feel better."
+    },
+
+    fatigue: {
+        keywords: [
+            "fatigue",
+            "tired",
+            "weak",
+            "weakness",
+            "exhausted",
+            "no energy"
+        ],
+        weight: 1,
+        advice:
+            "Rest, maintain hydration, and consider whether poor sleep, illness, or reduced food intake may be contributing."
     },
 
     body_pain: {
@@ -159,54 +155,33 @@ const symptoms = {
             "muscle pain",
             "muscle ache"
         ],
-        severity: "LOW"
+        weight: 1,
+        advice:
+            "Rest and stay hydrated while monitoring whether the pain improves."
     },
 
-    rash: {
+    stomach_pain: {
         keywords: [
-            "rash",
-            "skin rash",
-            "red spots",
-            "itchy skin",
-            "skin irritation"
+            "stomach pain",
+            "stomach ache",
+            "belly pain",
+            "abdominal pain",
+            "stomach hurts"
         ],
-        severity: "LOW"
+        weight: 2,
+        advice:
+            "Monitor the location and severity of the pain and stay hydrated."
     },
-
-    back_pain: {
-        keywords: [
-            "back pain",
-            "backache",
-            "back hurts",
-            "lower back pain"
-        ],
-        severity: "LOW"
-    },
-
-    eye_pain: {
-        keywords: [
-            "eye pain",
-            "pain in eye",
-            "eyes hurt",
-            "eye hurts"
-        ],
-        severity: "MEDIUM"
-    },
-
-
-    // ========================================================
-    // EMERGENCY SYMPTOMS
-    // ========================================================
 
     chest_pain: {
         keywords: [
             "chest pain",
             "chest pressure",
             "pressure in chest",
-            "pain in chest",
-            "chest hurts"
+            "chest hurts",
+            "pain in chest"
         ],
-        severity: "HIGH",
+        weight: 10,
         emergency: true
     },
 
@@ -215,13 +190,12 @@ const symptoms = {
             "difficulty breathing",
             "breathing difficulty",
             "shortness of breath",
-            "cannot breathe",
-            "cant breathe",
-            "can't breathe",
             "breathless",
-            "trouble breathing"
+            "trouble breathing",
+            "cannot breathe",
+            "cant breathe"
         ],
-        severity: "HIGH",
+        weight: 10,
         emergency: true
     },
 
@@ -232,7 +206,7 @@ const symptoms = {
             "blood loss",
             "bleeding heavily"
         ],
-        severity: "HIGH",
+        weight: 10,
         emergency: true
     },
 
@@ -243,7 +217,18 @@ const symptoms = {
             "passed out",
             "unconscious"
         ],
-        severity: "HIGH",
+        weight: 10,
+        emergency: true
+    },
+
+    confusion: {
+        keywords: [
+            "confused",
+            "confusion",
+            "not thinking clearly",
+            "disoriented"
+        ],
+        weight: 8,
         emergency: true
     },
 
@@ -251,490 +236,160 @@ const symptoms = {
         keywords: [
             "seizure",
             "convulsion",
-            "having a seizure"
+            "fit",
+            "fits"
         ],
-        severity: "HIGH",
+        weight: 10,
         emergency: true
-    }
+    },
 
+    rash: {
+        keywords: [
+            "rash",
+            "skin rash",
+            "red spots",
+            "itchy skin",
+            "skin irritation"
+        ],
+        weight: 2,
+        advice:
+            "Monitor the rash for spreading, swelling, pain, or other new symptoms."
+    }
 };
 
 
 // ============================================================
-// INPUT
+// TEXT NORMALIZATION
 // ============================================================
 
-function onType() {
-
-    const input =
-        document.getElementById("msgInput");
-
-    if (!input) return;
-
-
-    if (input.value.length > 500) {
-
-        input.value =
-            input.value.substring(0, 500);
-    }
-
-
-    const counter =
-        document.getElementById("charCount");
-
-    if (counter) {
-
-        counter.textContent =
-            input.value.length + " / 500";
-    }
-
-
-    input.style.height = "42px";
-
-    input.style.height =
-        Math.min(
-            input.scrollHeight,
-            110
-        ) + "px";
-}
-
-
-// ============================================================
-// ENTER KEY
-// ============================================================
-
-function handleKey(event) {
-
-    if (
-        event.key === "Enter" &&
-        !event.shiftKey
-    ) {
-
-        event.preventDefault();
-
-        send();
-    }
-}
-
-
-// ============================================================
-// CHIP
-// ============================================================
-
-function addChip(text) {
-
-    const input =
-        document.getElementById("msgInput");
-
-    if (!input) return;
-
-
-    const current =
-        input.value.trim();
-
-
-    if (current) {
-
-        input.value =
-            current + ", " + text;
-
-    } else {
-
-        input.value = text;
-    }
-
-
-    input.focus();
-
-    onType();
-}
-
-
-// ============================================================
-// QUICK QUESTION
-// ============================================================
-
-function quickAsk(text) {
-
-    const input =
-        document.getElementById("msgInput");
-
-    if (!input) return;
-
-
-    input.value = text;
-
-    onType();
-
-    send();
-}
-
-
-// ============================================================
-// CLEAR CHAT
-// ============================================================
-
-function clearChat() {
-
-    history = [];
-
-
-    const messages =
-        document.getElementById("messages");
-
-    if (!messages) return;
-
-
-    messages.innerHTML = `
-
-        <div class="msg-row">
-
-            <div class="m-avatar bot">
-                🩺
-            </div>
-
-            <div class="bubble-wrap">
-
-                <div class="bubble bot">
-                    Chat cleared. I'm ready for your next question.
-                    What symptoms would you like to discuss?
-                </div>
-
-                <div class="msg-time">
-                    ${now()}
-                </div>
-
-            </div>
-
-        </div>
-    `;
-}
-
-
-// ============================================================
-// EXPORT CHAT
-// ============================================================
-
-function exportChat() {
-
-    const bubbles =
-        document.querySelectorAll(".bubble");
-
-
-    let text =
-        "HealthAI Chat Export\n";
-
-    text +=
-        new Date().toLocaleString();
-
-    text += "\n\n";
-
-
-    bubbles.forEach((bubble) => {
-
-        const role =
-            bubble.classList.contains("user")
-                ? "You"
-                : "Dr. HealthAI";
-
-
-        const clean =
-            bubble.innerText
-                .replace(
-                    /\[SEVERITY:(LOW|MEDIUM|HIGH)\]/g,
-                    ""
-                );
-
-
-        text +=
-            role +
-            ": " +
-            clean +
-            "\n\n";
-    });
-
-
-    const blob =
-        new Blob(
-            [text],
-            {
-                type: "text/plain"
-            }
-        );
-
-
-    const link =
-        document.createElement("a");
-
-
-    link.href =
-        URL.createObjectURL(blob);
-
-
-    link.download =
-        "healthai-chat.txt";
-
-
-    link.click();
-
-
-    URL.revokeObjectURL(
-        link.href
-    );
-}
-
-
-// ============================================================
-// ESCAPE HTML
-// ============================================================
-
-function escapeHTML(text) {
-
-    const div =
-        document.createElement("div");
-
-
-    div.textContent =
-        text;
-
-
-    return div.innerHTML;
-}
-
-
-// ============================================================
-// SEVERITY BADGE
-// ============================================================
-
-function buildBubble(text) {
-
-    const match =
-        text.match(
-            /\[SEVERITY:(LOW|MEDIUM|HIGH)\]/
-        );
-
-
-    const severity =
-        match
-            ? match[1]
-            : null;
-
-
-    const clean =
-        text
-            .replace(
-                /\[SEVERITY:(LOW|MEDIUM|HIGH)\]\n?/,
-                ""
-            )
-            .trim();
-
-
-    let badge = "";
-
-
-    if (severity === "LOW") {
-
-        badge = `
-            <div class="sev-badge sev-low">
-                ✓ Low severity — self-care likely sufficient
-            </div>
-        `;
-    }
-
-
-    if (severity === "MEDIUM") {
-
-        badge = `
-            <div class="sev-badge sev-med">
-                ⚠ Moderate — consider seeing a doctor
-            </div>
-        `;
-    }
-
-
-    if (severity === "HIGH") {
-
-        badge = `
-            <div class="sev-badge sev-high">
-                🚨 High — seek medical attention soon
-            </div>
-        `;
-    }
-
-
-    const formatted =
-        escapeHTML(clean)
-            .replace(
-                /\n/g,
-                "<br>"
-            );
-
-
-    return badge + formatted;
-}
-
-
-// ============================================================
-// ADD MESSAGE
-// ============================================================
-
-function appendMsg(role, text) {
-
-    const messages =
-        document.getElementById("messages");
-
-    if (!messages) return;
-
-
-    const isUser =
-        role === "user";
-
-
-    const row =
-        document.createElement("div");
-
-
-    row.className =
-        "msg-row" +
-        (
-            isUser
-                ? " user"
-                : ""
-        );
-
-
-    const avatar =
-        isUser
-
-            ? `<div class="m-avatar user">
-                    You
-               </div>`
-
-            : `<div class="m-avatar bot">
-                    🩺
-               </div>`;
-
-
-    const content =
-        isUser
-
-            ? escapeHTML(text)
-                .replace(
-                    /\n/g,
-                    "<br>"
-                )
-
-            : buildBubble(text);
-
-
-    row.innerHTML = `
-
-        ${avatar}
-
-        <div class="bubble-wrap">
-
-            <div class="bubble ${role}">
-                ${content}
-            </div>
-
-            <div class="msg-time">
-                ${now()}
-            </div>
-
-        </div>
-    `;
-
-
-    messages.appendChild(row);
-
-
-    messages.scrollTop =
-        messages.scrollHeight;
-}
-
-
-// ============================================================
-// TYPING
-// ============================================================
-
-function showTyping() {
-
-    const messages =
-        document.getElementById("messages");
-
-    if (!messages) return;
-
-
-    const row =
-        document.createElement("div");
-
-
-    row.className =
-        "typing-row";
-
-
-    row.id =
-        "typing";
-
-
-    row.innerHTML = `
-
-        <div class="m-avatar bot">
-            🩺
-        </div>
-
-        <div class="typing-bubble">
-
-            <div class="td"></div>
-            <div class="td"></div>
-            <div class="td"></div>
-
-        </div>
-    `;
-
-
-    messages.appendChild(row);
-
-
-    messages.scrollTop =
-        messages.scrollHeight;
-}
-
-
-// ============================================================
-// REMOVE TYPING
-// ============================================================
-
-function removeTyping() {
-
-    const typing =
-        document.getElementById("typing");
-
-
-    if (typing) {
-
-        typing.remove();
-    }
-}
-
-
-// ============================================================
-// CLEAN MESSAGE
-// ============================================================
-
-function cleanMessage(text) {
+function normalize(text) {
 
     return text
         .toLowerCase()
-        .replace(
-            /[^\w\s']/gi,
-            " "
-        )
-        .replace(
-            /\s+/g,
-            " "
-        )
+        .replace(/[^\w\s°.-]/g, " ")
+        .replace(/\s+/g, " ")
         .trim();
+}
+
+
+// ============================================================
+// EXTRACT TEMPERATURE
+// ============================================================
+
+function extractTemperature(text) {
+
+    const fahrenheit =
+        text.match(
+            /(\d{2,3}(?:\.\d+)?)\s*(?:°?\s*f|fahrenheit)/i
+        );
+
+    if (fahrenheit) {
+        return {
+            value: parseFloat(fahrenheit[1]),
+            unit: "F"
+        };
+    }
+
+
+    const celsius =
+        text.match(
+            /(\d{2}(?:\.\d+)?)\s*(?:°?\s*c|celsius)/i
+        );
+
+    if (celsius) {
+        return {
+            value: parseFloat(celsius[1]),
+            unit: "C"
+        };
+    }
+
+    return null;
+}
+
+
+// ============================================================
+// EXTRACT DURATION
+// ============================================================
+
+function extractDuration(text) {
+
+    const patterns = [
+
+        /(\d+)\s*(day|days)\b/i,
+
+        /(\d+)\s*(hour|hours)\b/i,
+
+        /(\d+)\s*(week|weeks)\b/i,
+
+        /since\s+(yesterday|today|last night)/i
+
+    ];
+
+
+    for (const pattern of patterns) {
+
+        const match = text.match(pattern);
+
+        if (!match) continue;
+
+
+        if (match[2]) {
+
+            return {
+                value: parseInt(match[1]),
+                unit: match[2]
+            };
+
+        }
+
+
+        if (match[1]) {
+
+            return {
+                value: match[1],
+                unit: "recent"
+            };
+        }
+    }
+
+
+    if (text.includes("yesterday")) {
+        return {
+            value: 1,
+            unit: "day"
+        };
+    }
+
+
+    return null;
+}
+
+
+// ============================================================
+// EXTRACT PAIN SCORE
+// ============================================================
+
+function extractPain(text) {
+
+    const match =
+        text.match(
+            /(?:pain|pain level|pain is)\s*(?:is|of)?\s*(\d{1,2})\s*(?:\/\s*10|out of 10)?/i
+        );
+
+
+    if (!match) return null;
+
+
+    const value =
+        parseInt(match[1]);
+
+
+    if (value < 0 || value > 10) {
+        return null;
+    }
+
+
+    return value;
 }
 
 
@@ -742,51 +397,36 @@ function cleanMessage(text) {
 // DETECT SYMPTOMS
 // ============================================================
 
-function detectSymptoms(message) {
+function detectSymptoms(text) {
 
-    const text =
-        cleanMessage(message);
+    const message =
+        normalize(text);
 
 
     const detected = [];
 
 
-    for (
-        const [name, symptom]
-        of Object.entries(symptoms)
-    ) {
+    Object.entries(knowledge)
+        .forEach(([name, data]) => {
+
+            const found =
+                data.keywords.some(
+                    keyword =>
+                        message.includes(
+                            keyword
+                        )
+                );
 
 
-        for (
-            const keyword
-            of symptom.keywords
-        ) {
-
-
-            if (
-                text.includes(
-                    keyword
-                )
-            ) {
-
+            if (found) {
 
                 detected.push({
-
-                    name: name,
-
-                    severity:
-                        symptom.severity,
-
-                    emergency:
-                        symptom.emergency || false
-
+                    name,
+                    ...data
                 });
-
-
-                break;
             }
-        }
-    }
+
+        });
 
 
     return detected;
@@ -794,624 +434,608 @@ function detectSymptoms(message) {
 
 
 // ============================================================
-// CALCULATE SEVERITY
+// SYMPTOM COMBINATIONS
 // ============================================================
 
-function calculateSeverity(detected) {
+function analyzePattern(symptoms) {
 
-    if (!detected.length) {
-
-        return {
-            score: 0,
-            level: "LOW"
-        };
-    }
-
-
-    const emergency =
-        detected.some(
-            symptom =>
-                symptom.emergency
+    const names =
+        symptoms.map(
+            symptom => symptom.name
         );
 
 
-    if (emergency) {
+    const patterns = [];
+
+
+    if (
+        names.includes("fever") &&
+        names.includes("cough") &&
+        names.includes("sore_throat")
+    ) {
+
+        patterns.push(
+            "fever_respiratory"
+        );
+    }
+
+
+    if (
+        names.includes("fever") &&
+        names.includes("body_pain") &&
+        names.includes("headache")
+    ) {
+
+        patterns.push(
+            "fever_body_aches"
+        );
+    }
+
+
+    if (
+        names.includes("fever") &&
+        names.includes("rash") &&
+        names.includes("body_pain")
+    ) {
+
+        patterns.push(
+            "fever_rash"
+        );
+    }
+
+
+    if (
+        names.includes("stomach_pain") &&
+        names.includes("nausea") &&
+        names.includes("vomiting")
+    ) {
+
+        patterns.push(
+            "digestive"
+        );
+    }
+
+
+    if (
+        names.includes("dizziness") &&
+        names.includes("fatigue")
+    ) {
+
+        patterns.push(
+            "dizziness_fatigue"
+        );
+    }
+
+
+    return patterns;
+}
+
+
+// ============================================================
+// SEVERITY ENGINE
+// ============================================================
+
+function calculateSeverity(symptoms, temperature, pain) {
+
+    let score = 0;
+
+
+    symptoms.forEach(symptom => {
+
+        score += symptom.weight || 1;
+
+    });
+
+
+    if (temperature) {
+
+        if (
+            temperature.unit === "F" &&
+            temperature.value >= 103
+        ) {
+
+            score += 3;
+        }
+
+        else if (
+            temperature.unit === "F" &&
+            temperature.value >= 101
+        ) {
+
+            score += 2;
+        }
+    }
+
+
+    if (pain !== null) {
+
+        if (pain >= 8) {
+            score += 4;
+        }
+
+        else if (pain >= 6) {
+            score += 2;
+        }
+    }
+
+
+    if (
+        symptoms.some(
+            symptom =>
+                symptom.emergency
+        )
+    ) {
 
         return {
-            score: 10,
+            score,
             level: "HIGH"
         };
     }
 
 
-    let score = 0;
+    if (score >= 7) {
+
+        return {
+            score,
+            level: "HIGH"
+        };
+    }
 
 
-    detected.forEach(
-        symptom => {
+    if (score >= 3) {
 
-            if (
-                symptom.severity === "LOW"
-            ) {
-
-                score += 1;
-            }
-
-
-            if (
-                symptom.severity === "MEDIUM"
-            ) {
-
-                score += 2;
-            }
-
-
-            if (
-                symptom.severity === "HIGH"
-            ) {
-
-                score += 5;
-            }
-
-        }
-    );
-
-
-    let level =
-        "LOW";
-
-
-    if (score >= 5) {
-
-        level =
-            "HIGH";
-
-    } else if (score >= 3) {
-
-        level =
-            "MEDIUM";
+        return {
+            score,
+            level: "MEDIUM"
+        };
     }
 
 
     return {
         score,
-        level
+        level: "LOW"
     };
 }
 
 
 // ============================================================
-// GENERATE RESPONSE
+// FOLLOW-UP ENGINE
 // ============================================================
 
-function generateHealthResponse(message) {
+function getFollowUp(symptoms, temperature, duration, pain) {
 
-    const detected =
-        detectSymptoms(message);
+    if (!symptoms.length) {
+
+        return null;
+    }
 
 
-    // ========================================================
-    // NO SYMPTOM
-    // ========================================================
+    if (
+        symptoms.some(
+            s => s.name === "fever"
+        ) &&
+        !temperature
+    ) {
 
-    if (!detected.length) {
+        return "What is your current temperature, if you have measured it?";
+    }
+
+
+    if (
+        symptoms.some(
+            s => s.name === "stomach_pain"
+        ) &&
+        pain === null
+    ) {
+
+        return "How severe is the stomach pain from 1 to 10, and where exactly is the pain?";
+    }
+
+
+    if (
+        symptoms.some(
+            s => s.name === "headache"
+        ) &&
+        pain === null
+    ) {
+
+        return "How severe is the headache from 1 to 10?";
+    }
+
+
+    if (!duration) {
+
+        return "How long have you been experiencing these symptoms?";
+    }
+
+
+    return null;
+}
+
+
+// ============================================================
+// RESPONSE BUILDER
+// ============================================================
+
+function generateResponse(userText) {
+
+    const symptoms =
+        detectSymptoms(userText);
+
+
+    const temperature =
+        extractTemperature(userText) ||
+        state.temperature;
+
+
+    const duration =
+        extractDuration(userText) ||
+        state.duration;
+
+
+    const pain =
+        extractPain(userText);
+
+
+    if (temperature) {
+        state.temperature = temperature;
+    }
+
+
+    if (duration) {
+        state.duration = duration;
+    }
+
+
+    if (pain !== null) {
+        state.painLevel = pain;
+    }
+
+
+    // --------------------------------------------------------
+    // NO SYMPTOMS
+    // --------------------------------------------------------
+
+    if (!symptoms.length) {
 
         return {
+            level: "LOW",
 
             text:
 `[SEVERITY:LOW]
 
-I understand. I need a little more information to help you.
+I can help you assess your symptoms, but I need a little more information.
 
-Please tell me:
-
-• What exactly are you feeling?
-• When did it start?
-• How severe is it?
-• Is it getting better or worse?
+Try telling me:
+• What you are feeling
+• When it started
+• How severe it is
+• Any other symptoms happening at the same time
 
 For example:
 
-"I have had a headache since morning and it gets worse when I look at the screen."
+"I have had fever and headache for two days, and my temperature is 102°F."
 
-I can then provide general health guidance.
-
-⚠️ I provide general health information only, not a medical diagnosis.`
-
+⚠️ I provide general health information, not a medical diagnosis.`
         };
     }
 
 
-    // ========================================================
-    // ANALYSIS
-    // ========================================================
-
-    const analysis =
-        calculateSeverity(
-            detected
-        );
-
-
-    const names =
-        detected.map(
-            symptom =>
-                symptom.name
-                    .replace(
-                        /_/g,
-                        " "
-                    )
-        );
-
-
-    // ========================================================
+    // --------------------------------------------------------
     // EMERGENCY
-    // ========================================================
+    // --------------------------------------------------------
 
     const emergency =
-        detected.filter(
+        symptoms.filter(
             symptom =>
                 symptom.emergency
         );
 
 
-    if (emergency.length > 0) {
+    if (emergency.length) {
 
         let response =
 `[SEVERITY:HIGH]
 
-🚨 I noticed a potentially serious symptom in your message.
+🚨 Some of the symptoms you've described may need urgent medical attention.
 
-You mentioned:
+`;
 
-${names
-    .map(
-        name =>
-            "• " + name
-    )
-    .join("\n")}
 
-This should not be ignored.
+        emergency.forEach(symptom => {
 
-Please seek urgent medical attention, especially if the symptoms are severe, sudden, or getting worse.
+            response +=
+                "• " +
+                symptom.name
+                    .replace(/_/g, " ") +
+                ": " +
+                symptom.response +
+                "\n";
+        });
 
-⚠️ This chatbot cannot diagnose medical conditions.`;
+
+        response +=
+`
+Please seek urgent professional medical care rather than relying on this chatbot.
+
+If the situation feels immediately life-threatening, contact emergency medical services.
+
+⚠️ This is general information and not a diagnosis.`;
 
 
         return {
+            level: "HIGH",
             text: response
         };
     }
 
 
-    // ========================================================
-    // HEADACHE
-    // ========================================================
+    // --------------------------------------------------------
+    // ANALYSIS
+    // --------------------------------------------------------
 
-    if (
-        names.includes(
-            "headache"
-        )
-    ) {
+    const severity =
+        calculateSeverity(
+            symptoms,
+            temperature,
+            pain
+        );
 
 
-        let response =
-`[SEVERITY:${analysis.level}]
+    const patterns =
+        analyzePattern(symptoms);
 
-🧠 I understand you're having a headache.
-
-Some common possibilities include:
-
-• Lack of sleep or dehydration
-• Stress or prolonged screen time
-• Migraine or another type of headache
-
-What you can try:
-
-• Drink enough water
-• Rest in a quiet environment
-• Take a break from screens
-• Get adequate sleep
-
-Watch for:
-
-• Sudden extremely severe headache
-• Confusion or fainting
-• Vision or speech changes
-• Weakness or numbness
-
-If the headache is severe, unusual, keeps returning, or does not improve, consider speaking with a doctor.
-
-⚠️ This is general health guidance, not a diagnosis.`;
-
-
-        return {
-            text: response
-        };
-    }
-
-
-    // ========================================================
-    // FEVER
-    // ========================================================
-
-    if (
-        names.includes(
-            "fever"
-        )
-    ) {
-
-
-        let response =
-`[SEVERITY:${analysis.level}]
-
-🌡️ You mentioned having a fever.
-
-Fever can occur with infections and several other conditions.
-
-For now:
-
-• Drink plenty of fluids
-• Rest adequately
-• Monitor your temperature
-• Avoid strenuous activity
-
-Watch for:
-
-• Very high or persistent fever
-• Severe weakness
-• Difficulty breathing
-• Confusion
-• Signs of dehydration
-
-If the fever persists, becomes severe, or you develop concerning symptoms, consult a healthcare professional.
-
-⚠️ This is general health guidance, not a diagnosis.`;
-
-
-        return {
-            text: response
-        };
-    }
-
-
-    // ========================================================
-    // COUGH
-    // ========================================================
-
-    if (
-        names.includes(
-            "cough"
-        )
-    ) {
-
-
-        let response =
-`[SEVERITY:${analysis.level}]
-
-😮‍💨 You mentioned a cough.
-
-A cough can occur because of infections, allergies, irritation, or other causes.
-
-You can try:
-
-• Staying hydrated
-• Getting enough rest
-• Avoiding smoke and other irritants
-• Using warm fluids if they feel soothing
-
-Watch for:
-
-• Difficulty breathing
-• Chest pain
-• Coughing up significant blood
-• Symptoms becoming rapidly worse
-
-If the cough persists or becomes severe, consider seeing a doctor.
-
-⚠️ This is general health guidance, not a diagnosis.`;
-
-
-        return {
-            text: response
-        };
-    }
-
-
-    // ========================================================
-    // NAUSEA / VOMITING
-    // ========================================================
-
-    if (
-        names.includes(
-            "nausea"
-        ) ||
-        names.includes(
-            "vomiting"
-        )
-    ) {
-
-
-        let response =
-`[SEVERITY:${analysis.level}]
-
-🤢 You mentioned nausea or vomiting.
-
-Possible causes can include stomach infections, food-related problems, medications, or other conditions.
-
-Try:
-
-• Taking small sips of fluids
-• Eating light food if tolerated
-• Getting adequate rest
-• Avoiding heavy or greasy meals temporarily
-
-Watch for:
-
-• Severe abdominal pain
-• Blood in vomit
-• Persistent vomiting
-• Signs of dehydration
-• Fainting or severe weakness
-
-If vomiting continues or you cannot keep fluids down, seek medical advice.
-
-⚠️ This is general health guidance, not a diagnosis.`;
-
-
-        return {
-            text: response
-        };
-    }
-
-
-    // ========================================================
-    // DIZZINESS
-    // ========================================================
-
-    if (
-        names.includes(
-            "dizziness"
-        )
-    ) {
-
-
-        let response =
-`[SEVERITY:${analysis.level}]
-
-😵 You mentioned dizziness.
-
-Dizziness can have many causes, including dehydration, lack of sleep, low blood pressure, illness, or other conditions.
-
-For now:
-
-• Sit or lie down safely
-• Drink fluids
-• Stand up slowly
-• Avoid driving while dizzy
-
-Seek urgent medical attention if dizziness occurs with:
-
-• Chest pain
-• Difficulty breathing
-• Fainting
-• Severe headache
-• Weakness or numbness
-• Trouble speaking
-
-If it keeps happening, consult a healthcare professional.
-
-⚠️ This is general health guidance, not a diagnosis.`;
-
-
-        return {
-            text: response
-        };
-    }
-
-
-    // ========================================================
-    // SORE THROAT
-    // ========================================================
-
-    if (
-        names.includes(
-            "sore throat"
-        )
-    ) {
-
-
-        let response =
-`[SEVERITY:${analysis.level}]
-
-🗣️ You mentioned a sore throat.
-
-A sore throat can be caused by infections, irritation, allergies, or other causes.
-
-You can try:
-
-• Drinking warm fluids
-• Staying hydrated
-• Getting enough rest
-• Avoiding smoke and other irritants
-
-Watch for:
-
-• Difficulty breathing
-• Difficulty swallowing
-• Severe swelling
-• Symptoms getting worse
-
-If symptoms persist or become severe, consult a healthcare professional.
-
-⚠️ This is general health guidance, not a diagnosis.`;
-
-
-        return {
-            text: response
-        };
-    }
-
-
-    // ========================================================
-    // FATIGUE
-    // ========================================================
-
-    if (
-        names.includes(
-            "fatigue"
-        )
-    ) {
-
-
-        let response =
-`[SEVERITY:${analysis.level}]
-
-😴 You mentioned fatigue or weakness.
-
-Fatigue can be related to poor sleep, stress, dehydration, illness, or other causes.
-
-You can try:
-
-• Getting adequate sleep
-• Drinking enough fluids
-• Eating regular balanced meals
-• Taking appropriate rest
-
-Watch for:
-
-• Severe or rapidly worsening weakness
-• Fainting
-• Difficulty breathing
-• Chest pain
-• Confusion
-
-If fatigue continues for a long time or interferes with daily activities, consider speaking with a doctor.
-
-⚠️ This is general health guidance, not a diagnosis.`;
-
-
-        return {
-            text: response
-        };
-    }
-
-
-    // ========================================================
-    // STOMACH PAIN
-    // ========================================================
-
-    if (
-        names.includes(
-            "stomach pain"
-        )
-    ) {
-
-
-        let response =
-`[SEVERITY:${analysis.level}]
-
-🤕 You mentioned stomach pain.
-
-Stomach or abdominal pain can have many possible causes.
-
-For now:
-
-• Stay hydrated
-• Eat light foods if tolerated
-• Avoid foods that clearly worsen the pain
-• Rest and monitor your symptoms
-
-Seek medical attention if the pain is severe, sudden, persistent, or accompanied by repeated vomiting, fainting, blood, or significant weakness.
-
-⚠️ This is general health guidance, not a diagnosis.`;
-
-
-        return {
-            text: response
-        };
-    }
-
-
-    // ========================================================
-    // RASH
-    // ========================================================
-
-    if (
-        names.includes(
-            "rash"
-        )
-    ) {
-
-
-        let response =
-`[SEVERITY:${analysis.level}]
-
-🔴 You mentioned a skin rash.
-
-Rashes can have many causes, including irritation, allergies, infections, and other conditions.
-
-For now:
-
-• Avoid scratching the affected area
-• Avoid any newly introduced products that may be irritating
-• Keep the area clean
-• Monitor whether the rash spreads or changes
-
-Seek urgent medical care if a rash is accompanied by difficulty breathing, facial swelling, fainting, or severe illness.
-
-⚠️ This is general health guidance, not a diagnosis.`;
-
-
-        return {
-            text: response
-        };
-    }
-
-
-    // ========================================================
-    // MULTIPLE / OTHER SYMPTOMS
-    // ========================================================
 
     let response =
-`[SEVERITY:${analysis.level}]
+        `[SEVERITY:${severity.level}]\n\n`;
 
-I noticed these symptoms in your message:
 
-${names
-    .map(
-        name =>
-            "• " + name
-    )
-    .join("\n")}
+    // --------------------------------------------------------
+    // ACKNOWLEDGEMENT
+    // --------------------------------------------------------
 
-Here's some general guidance:
+    response +=
+        "I understand what you're describing. ";
 
-• Stay hydrated
-• Get adequate rest
-• Monitor whether your symptoms improve or worsen
-• Keep track of when the symptoms started
 
-What to watch for:
+    if (severity.level === "MEDIUM") {
 
-• Symptoms becoming severe
-• New unusual symptoms
-• Difficulty breathing
-• Fainting or confusion
-• Severe or persistent pain
+        response +=
+            "Your symptoms are worth monitoring closely.\n\n";
 
-If your symptoms persist, worsen, or concern you, consult a healthcare professional.
+    } else {
 
+        response +=
+            "Here is a structured assessment based on what you've told me.\n\n";
+    }
+
+
+    // --------------------------------------------------------
+    // SUMMARY
+    // --------------------------------------------------------
+
+    response +=
+        "YOUR SYMPTOMS\n";
+
+
+    symptoms.forEach(symptom => {
+
+        response +=
+            "• " +
+            symptom.name
+                .replace(/_/g, " ") +
+            "\n";
+    });
+
+
+    if (temperature) {
+
+        response +=
+            "• Temperature: " +
+            temperature.value +
+            "°" +
+            temperature.unit +
+            "\n";
+    }
+
+
+    if (duration) {
+
+        response +=
+            "• Duration: " +
+            duration.value +
+            " " +
+            duration.unit +
+            "\n";
+    }
+
+
+    if (pain !== null) {
+
+        response +=
+            "• Pain level: " +
+            pain +
+            "/10\n";
+    }
+
+
+    // --------------------------------------------------------
+    // POSSIBLE EXPLANATIONS
+    // --------------------------------------------------------
+
+    response +=
+        "\nPOSSIBLE EXPLANATIONS\n";
+
+
+    if (
+        patterns.includes(
+            "fever_respiratory"
+        )
+    ) {
+
+        response +=
+            "The combination of fever, cough and sore throat can occur with several respiratory infections. Symptoms alone cannot determine the exact cause.\n";
+
+    }
+
+    else if (
+        patterns.includes(
+            "fever_body_aches"
+        )
+    ) {
+
+        response +=
+            "Fever with headache and body aches can occur with several infections and other conditions. The symptoms overlap, so they should not be used to make a definite diagnosis.\n";
+
+    }
+
+    else if (
+        patterns.includes(
+            "fever_rash"
+        )
+    ) {
+
+        response +=
+            "Fever combined with a rash and body aches deserves closer attention because several illnesses can produce this pattern. A clinician may need to examine you to determine the cause.\n";
+
+    }
+
+    else if (
+        patterns.includes(
+            "digestive"
+        )
+    ) {
+
+        response +=
+            "Stomach pain with nausea or vomiting can have several causes. The location, duration and severity of the pain are particularly important.\n";
+
+    }
+
+    else {
+
+        response +=
+            "These symptoms can have multiple possible causes. Symptoms alone are not enough to make a reliable diagnosis.\n";
+    }
+
+
+    // --------------------------------------------------------
+    // SELF CARE
+    // --------------------------------------------------------
+
+    response +=
+        "\nWHAT YOU CAN DO NOW\n";
+
+
+    symptoms
+        .filter(
+            s => s.advice
+        )
+        .slice(0, 4)
+        .forEach(symptom => {
+
+            response +=
+                "• " +
+                symptom.advice +
+                "\n";
+        });
+
+
+    // --------------------------------------------------------
+    // RED FLAGS
+    // --------------------------------------------------------
+
+    response +=
+        "\nWATCH FOR\n";
+
+
+    response +=
+        "• Symptoms that suddenly become much worse\n" +
+        "• Difficulty breathing\n" +
+        "• Fainting, confusion, or unusual drowsiness\n" +
+        "• Severe or persistent vomiting\n" +
+        "• Signs of significant dehydration\n";
+
+
+    if (
+        symptoms.some(
+            s => s.name === "fever"
+        )
+    ) {
+
+        response +=
+            "• Fever that remains high or continues to worsen\n";
+    }
+
+
+    // --------------------------------------------------------
+    // WHEN TO SEE DOCTOR
+    // --------------------------------------------------------
+
+    response +=
+        "\nWHEN TO GET MEDICAL ADVICE\n";
+
+
+    if (
+        severity.level === "HIGH"
+    ) {
+
+        response +=
+            "Please seek medical attention promptly.";
+
+    }
+
+    else if (
+        severity.level === "MEDIUM"
+    ) {
+
+        response +=
+            "Consider speaking with a healthcare professional if symptoms persist, worsen, or interfere significantly with normal activities.";
+
+    }
+
+    else {
+
+        response +=
+            "If symptoms don't improve, keep returning, or concern you, consult a healthcare professional.";
+    }
+
+
+    // --------------------------------------------------------
+    // FOLLOW-UP
+    // --------------------------------------------------------
+
+    const followUp =
+        getFollowUp(
+            symptoms,
+            temperature,
+            duration,
+            pain
+        );
+
+
+    if (followUp) {
+
+        response +=
+            "\n\nONE QUESTION FOR YOU\n" +
+            followUp;
+    }
+
+
+    response +=
+`
+    
 ⚠️ This information is for general guidance only and is not a medical diagnosis.`;
 
 
     return {
+        level: severity.level,
         text: response
     };
 }
 
 
 // ============================================================
-// SEND MESSAGE
+// MAIN SEND FUNCTION
 // ============================================================
 
 async function send() {
@@ -1442,32 +1066,17 @@ async function send() {
     if (!text) return;
 
 
-    // --------------------------------------------------------
-    // CLEAR INPUT
-    // --------------------------------------------------------
-
     input.value = "";
 
     input.style.height =
         "42px";
 
 
-    const counter =
-        document.getElementById(
-            "charCount"
-        );
+    document.getElementById(
+        "charCount"
+    ).textContent =
+        "0 / 500";
 
-
-    if (counter) {
-
-        counter.textContent =
-            "0 / 500";
-    }
-
-
-    // --------------------------------------------------------
-    // LOADING
-    // --------------------------------------------------------
 
     loading = true;
 
@@ -1485,10 +1094,6 @@ async function send() {
     }
 
 
-    // --------------------------------------------------------
-    // USER MESSAGE
-    // --------------------------------------------------------
-
     appendMsg(
         "user",
         text
@@ -1496,24 +1101,13 @@ async function send() {
 
 
     history.push({
-
         role: "user",
-
         content: text
-
     });
 
 
-    // --------------------------------------------------------
-    // TYPING
-    // --------------------------------------------------------
-
     showTyping();
 
-
-    // --------------------------------------------------------
-    // BOT RESPONSE
-    // --------------------------------------------------------
 
     setTimeout(() => {
 
@@ -1523,17 +1117,14 @@ async function send() {
 
 
             const result =
-                generateHealthResponse(
+                generateResponse(
                     text
                 );
 
 
             history.push({
-
                 role: "assistant",
-
                 content: result.text
-
             });
 
 
@@ -1544,12 +1135,13 @@ async function send() {
 
 
             console.log(
-                "HealthAI response:",
+                "HealthAI Analysis:",
                 result
             );
 
+        }
 
-        } catch (error) {
+        catch (error) {
 
             console.error(
                 "HealthAI Error:",
@@ -1564,7 +1156,7 @@ async function send() {
                 "bot",
 `[SEVERITY:LOW]
 
-Sorry, I couldn't process your message.
+I couldn't process that message correctly.
 
 Please try describing your symptoms again.`
             );
@@ -1580,15 +1172,220 @@ Please try describing your symptoms again.`
                 false;
         }
 
-
-    }, 700);
+    }, 650);
 }
 
 
 // ============================================================
-// TEST MESSAGE IN CONSOLE
+// UI FUNCTIONS
+// ============================================================
+
+function appendMsg(role, text) {
+
+    const messages =
+        document.getElementById(
+            "messages"
+        );
+
+
+    if (!messages) return;
+
+
+    const isUser =
+        role === "user";
+
+
+    const row =
+        document.createElement(
+            "div"
+        );
+
+
+    row.className =
+        "msg-row" +
+        (isUser ? " user" : "");
+
+
+    const avatar =
+        isUser
+            ? '<div class="m-avatar user">You</div>'
+            : '<div class="m-avatar bot">🩺</div>';
+
+
+    const content =
+        isUser
+            ? escapeHTML(text)
+                .replace(/\n/g, "<br>")
+            : buildBubble(text);
+
+
+    row.innerHTML = `
+
+        ${avatar}
+
+        <div class="bubble-wrap">
+
+            <div class="bubble ${role}">
+                ${content}
+            </div>
+
+            <div class="msg-time">
+                ${now()}
+            </div>
+
+        </div>
+    `;
+
+
+    messages.appendChild(row);
+
+    messages.scrollTop =
+        messages.scrollHeight;
+}
+
+
+function escapeHTML(text) {
+
+    const div =
+        document.createElement(
+            "div"
+        );
+
+    div.textContent =
+        text;
+
+    return div.innerHTML;
+}
+
+
+function buildBubble(text) {
+
+    const match =
+        text.match(
+            /\[SEVERITY:(LOW|MEDIUM|HIGH)\]/
+        );
+
+
+    const severity =
+        match ? match[1] : null;
+
+
+    const clean =
+        text
+            .replace(
+                /\[SEVERITY:(LOW|MEDIUM|HIGH)\]\n?/,
+                ""
+            )
+            .trim();
+
+
+    let badge = "";
+
+
+    if (severity === "LOW") {
+
+        badge =
+            '<div class="sev-badge sev-low">' +
+            '✓ Low severity — self-care likely sufficient' +
+            '</div>';
+    }
+
+
+    if (severity === "MEDIUM") {
+
+        badge =
+            '<div class="sev-badge sev-med">' +
+            '⚠ Moderate — consider seeing a doctor' +
+            '</div>';
+    }
+
+
+    if (severity === "HIGH") {
+
+        badge =
+            '<div class="sev-badge sev-high">' +
+            '🚨 High — seek medical attention soon' +
+            '</div>';
+    }
+
+
+    return (
+        badge +
+        escapeHTML(clean)
+            .replace(/\n/g, "<br>")
+    );
+}
+
+
+// ============================================================
+// TYPING INDICATOR
+// ============================================================
+
+function showTyping() {
+
+    const messages =
+        document.getElementById(
+            "messages"
+        );
+
+
+    if (!messages) return;
+
+
+    const row =
+        document.createElement(
+            "div"
+        );
+
+
+    row.className =
+        "typing-row";
+
+
+    row.id =
+        "typing";
+
+
+    row.innerHTML = `
+
+        <div class="m-avatar bot">
+            🩺
+        </div>
+
+        <div class="typing-bubble">
+            <div class="td"></div>
+            <div class="td"></div>
+            <div class="td"></div>
+        </div>
+
+    `;
+
+
+    messages.appendChild(row);
+
+    messages.scrollTop =
+        messages.scrollHeight;
+}
+
+
+function removeTyping() {
+
+    const typing =
+        document.getElementById(
+            "typing"
+        );
+
+
+    if (typing) {
+        typing.remove();
+    }
+}
+
+
+// ============================================================
+// DEBUG
 // ============================================================
 
 console.log(
-    "🔥 Dr. HealthAI JavaScript loaded successfully!"
+    "🔥 Advanced Dr. HealthAI loaded successfully"
 );
